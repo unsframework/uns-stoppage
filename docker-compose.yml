@@ -1,0 +1,24 @@
+# Docker Compose for uns-stoppage — Stoppage Reason Tracker
+# Requires: docker network create fnkit-network
+# Requires: fnkit-cache running (fnkit cache start)
+# Requires: fnkit-postgres running
+# Requires: uns-state running (populating uns_state table)
+
+services:
+  uns-stoppage:
+    build: .
+    container_name: uns-stoppage
+    environment:
+      - FUNCTION_TARGET=uns-stoppage
+      - DATABASE_URL=postgres://fnkit:fnkit@fnkit-postgres:5432/fnkit?sslmode=disable
+      - CACHE_URL=redis://fnkit-cache:6379
+      - STATE_TABLE=uns_state
+      - STOPPAGE_TABLE=uns_stoppage
+    networks:
+      - fnkit-network
+    restart: unless-stopped
+
+networks:
+  fnkit-network:
+    name: fnkit-network
+    external: true
