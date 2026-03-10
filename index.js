@@ -114,6 +114,10 @@ async function handleGet(req, res, pool) {
   const machine = req.query.machine || null
   const from = req.query.from || null
   const to = req.query.to || null
+  const needsInput = req.query.needs_input === 'true'
+  const minDuration = parseFloat(req.query.min_duration_s) || null
+  const site = req.query.site || null
+  const area = req.query.area || null
 
   // Auto-classify any new unclassified stoppages
   const classified = await autoClassify(pool)
@@ -130,9 +134,28 @@ async function handleGet(req, res, pool) {
   const params = []
   let paramIdx = 1
 
+  // Filter: only auto-classified stoppages that need operator input
+  if (needsInput) {
+    query += ` AND s.auto_classified = true`
+  }
+
+  // Filter: minimum duration in seconds (e.g. 900 for 15 minutes)
+  if (minDuration) {
+    query += ` AND s.duration_s >= $${paramIdx++}`
+    params.push(minDuration)
+  }
+
   if (machine) {
     query += ` AND s.machine = $${paramIdx++}`
     params.push(machine)
+  }
+  if (site) {
+    query += ` AND s.site = $${paramIdx++}`
+    params.push(site)
+  }
+  if (area) {
+    query += ` AND s.area = $${paramIdx++}`
+    params.push(area)
   }
   if (from) {
     query += ` AND s.started_at >= $${paramIdx++}`

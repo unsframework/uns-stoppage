@@ -57,6 +57,12 @@ curl "https://api.fnkit.dev/uns-stoppage?machine=cnc-01"
 
 # Filter by time range
 curl "https://api.fnkit.dev/uns-stoppage?from=2026-02-26T00:00:00Z&to=2026-02-27T00:00:00Z"
+
+# Stoppages needing operator input (auto-classified, >15 min)
+curl "https://api.fnkit.dev/uns-stoppage?needs_input=true&min_duration_s=900"
+
+# Filter by site and area
+curl "https://api.fnkit.dev/uns-stoppage?site=site1&area=area1"
 ```
 
 ### GET Response
@@ -224,6 +230,18 @@ WHERE category = 'unplanned'
 GROUP BY machine, reason_code
 ORDER BY machine, total_minutes DESC;
 ```
+
+## GET Query Parameters
+
+| Parameter        | Example                | Description                                          |
+| ---------------- | ---------------------- | ---------------------------------------------------- |
+| `machine`        | `cnc-01`               | Filter by machine name                               |
+| `site`           | `site1`                | Filter by site                                       |
+| `area`           | `area1`                | Filter by area                                       |
+| `from`           | `2026-02-26T00:00:00Z` | Stoppages starting after this time                   |
+| `to`             | `2026-02-27T00:00:00Z` | Stoppages ending before this time                    |
+| `needs_input`    | `true`                 | Only auto-classified stoppages (needing operator input) |
+| `min_duration_s` | `900`                  | Only stoppages longer than N seconds (900 = 15 min)  |
 
 ## Configuration
 
